@@ -25,8 +25,8 @@ You need a Linux machine with `gcc` and `make`.
 
 ```bash
 sudo apt install gcc make
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/ArsanyEhab/OS_Assignment2
+cd OS_Assignment2
 make
 ```
 
