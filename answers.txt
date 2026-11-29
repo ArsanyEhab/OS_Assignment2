@@ -1,0 +1,245 @@
+CSE233 – Operating Systems
+
+Lab 5: Process Management (Assignment 2)
+
+Name : Arsany Ehab ID : 24100390
+
+=====================================================
+
+PART 1: WHAT THE PROGRAMS DO
+
+=====================================================
+
+
+
+
+
+process_creation.c (Exercise 1 - fork)
+
+This program uses fork () to create a new process. When fork() is called, the
+
+program splits into two processes the original one (the parent) and a new
+
+copy of it (the child). Both continue from the same line, and the only way to
+
+tell them apart is the value fork() returns:
+
+
+
+
+
+0         -> we are in the child
+
+
+
+bigger than 0 -> we are in the parent (the number is the child’s PID)
+
+
+
+-1        -> fork failed, no child was made
+
+So the if / else if / else checks that value. The child prints "This is the
+
+child process" and the parent prints “This is the parent process”, each with
+
+It gets its own PID from getpid(). If fork fails it just prints "Fork failed!".
+
+Run it:
+
+gcc process_creation.c -o process_creation
+
+./process_creation
+
+Output (the PIDs are different every time):
+
+This is the parent process. PID: 169
+
+This is the child process. PID: 170
+
+The two lines can come out in either order because the parent and the child
+
+run independently.
+
+
+
+
+
+Exercises 2, 3 and 4  (background processes) - exercises_2_4.sh
+
+These are just terminal commands so I've put them in a little script.
+
+sleep 300 &          starts a sleep process in the background (the & lets
+
+                   (We keep using the terminal).
+
+jobs - shows the background jobs of my shell.
+
+ps aux | grep sleep finds the sleep process (second column is the PID).
+
+kill            ends the process.
+
+kill -STOP      pauses the process.
+
+kill -CONT      resumes a paused process.
+
+After kill, I ran ps aux | grep sleep again and the sleep line was gone, so
+
+the process was actually halted.
+
+
+
+
+
+file1.c and file2.c  (Exercise 5 - the linker)
+
+file1.c contains a function called hello() which simply prints "Hello from file1!".
+
+It has no main() so can't run on its own.
+
+file2.c has main(), which calls hello(). It only has the line “void hello();”,
+
+which tells the compiler that hello exists, the actual code being in file1.c.
+
+Compile both and link them into one program:
+
+gcc file1.c file2.c -o output_program
+
+./output_program
+
+Output:
+
+Hello from file1!
+
+The lab task was to change one of the files and see what happens:
+
+
+
+
+
+I changed the message in file1.c and compiled again. The program printed
+
+
+
+The new message even though I didn't touch file2.c.
+
+
+
+I also tried compiling file2.c by itself. It failed with
+
+
+
+“undefined reference to `hello’” because the linker couldn’t find the
+
+
+
+code of hello(). This shows that the linker is what connects the call in
+
+
+
+one file to the function in the other.
+
+
+
+
+
+simple_program.c  (Exercise 6 - the loader)
+
+A simple program that just prints "This is a simple program." and returns 0.
+
+Run it:
+
+gcc simple_program.c -o simple_program
+
+ldd simple_program
+
+./simple_program
+
+ldd lists the shared libraries the program needs when it runs. On my machine
+
+it showed:
+
+linux-vdso.so.1
+
+libc.so.6
+
+/lib64/ld-linux-x86-64.so.2
+
+The lab task asks which libraries are loaded dynamically. The main one is
+
+libc.so.6, the C standard library, which contains printf(). The program
+
+It doesn't have printf() in it at all, it gets that from libc when it starts.
+
+ld-linux is the dynamic loader itself, and linux-vdso is a small library the
+
+kernel adds to every process.
+
+
+
+
+
+The Makefile
+
+The Makefile lets me build and run everything with short commands instead of
+
+typing every gcc command by hand. It uses gcc with the flags -Wall (show
+
+warnings) and -g (debug info).
+
+make              builds all three programs (process_creation,
+
+                output_program and simple_program)
+
+make run          builds and runs all the C programs
+
+make ldd          runs ldd on simple_program
+
+make run-shell    runs exercises_2_4.sh (Exercises 2-4)
+
+make clean        deletes the compiled programs
+
+The output_program rule compiles file1.c and file2.c together, so that is
+
+where the linking happens. make also only rebuilds a program when its source
+
+file has changed.
+
+=====================================================
+
+PART 2: THEORY
+
+=====================================================
+
+What does the linker do?
+
+When we compile a program each .c file is compiled into an object file.
+
+The linker then takes those object files (and any libraries) and joins them
+
+into one executable file. Its main job is to connect the pieces: when one
+
+file calls a function that is written in another file, like main() calling
+
+hello() in Exercise 5, the linker finds that function and fills in the right
+
+address. If it can’t find the function, we get an “undefined reference”
+
+error.
+
+What does the loader do?
+
+The loader is the bit of the OS that runs after the linker.
+
+When we start a program, the loader takes the executable file from the disk
+
+and puts it into memory so it can run. It also loads the shared libraries
+
+the program needs (like libc.so.6 in Exercise 6) and then starts the program.
+
+In short (from the diagram in the lab):
+
+Source code -> Translator -> Object code -> Linker -> Executable file
+
+-> Loader -> Memory
+
+The linker produces the executable and the loader then loads it into memory so that it can run.
